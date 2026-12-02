@@ -6,6 +6,42 @@ from `O`. Four variants: Regular, Bold, Italic, Bold Italic.
 The `.sfd` files are the source of truth; the `.ttf` files are generated
 artifacts and must be regenerated whenever the SFDs change.
 
+## Modifications from upstream
+
+Baseline: the CMU Typewriter Text TTFs from cm-unicode 0.7.0, as packaged
+by the AUR `ttf-cm-unicode` 0.7.0-3 (`cmuntt.ttf`, `cmuntb.ttf`,
+`cmunit.ttf`, `cmuntx.ttf`). Against that baseline, every glyph set and
+every advance width is identical (still 525 units, fully monospaced). The
+complete list of intentional differences:
+
+| Change | Variants | Details |
+|---|---|---|
+| Slashed zero | all | `zero` (U+0030) gets a diagonal slash as an extra contour. This is the only glyph whose shape differs from upstream. |
+| Family name | all | `CMU Typewriter Text` → `CMU Typewriter Slashed` in the `name` table, so it can be installed next to the original. |
+| Line metrics | all | Typo ascender/descender/line gap `775/-225/200` → `800/-200/0`; hhea and win ascent/descent → `800/200` (upstream `827/233` regular, `866/230` bold); `USE_TYPO_METRICS` (fsSelection bit 7) set. Gives a uniform ~1000-unit line height in every app instead of 1060–1096. |
+| Private Use Area cmap entries removed | all | U+E000–U+F8FF mappings dropped (298 in Regular, 164 in Bold and Italic, 160 in Bold Italic). These were LaTeX TS1 alternates (e.g. `dieresis.ts1`) that made fontconfig claim Nerd Font codepoints and blocked fallback to symbol fonts. The glyphs remain in the font and are reachable by name. |
+
+`usWeightClass` is upstream's: 500 (Medium) for Regular and Italic, 700 for
+Bold and Bold Italic. It was briefly set to 400, then reverted to match
+upstream.
+
+### Incidental differences (FontForge round-trip, not edits)
+
+Regenerating from SFD through FontForge also produces these:
+
+- `OS/2` table version 1 → 4; panose and `xAvgCharWidth` (Bold, Bold
+  Italic) recomputed.
+- Embedded bitmap strikes (`BDF `, `EBDT`, `EBLC`, Regular only) and the
+  `TeX ` table are dropped; an empty `MATH` table appears in Italic and Bold
+  Italic.
+- A few glyphs (e.g. `uni02DE`, `uni01C4`) are offset by 1 unit and some
+  composite glyphs are stored as references instead of outlines. They render
+  identically.
+- `GPOS` and `post` are regenerated.
+
+To re-verify, compare outlines and tables against the upstream TTFs with
+fontTools (e.g. `DecomposingRecordingPen` per glyph, plus `OS/2`/`hhea`).
+
 ## Editing the font
 
 1. Edit the SFD in FontForge:
