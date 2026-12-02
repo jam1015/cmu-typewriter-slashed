@@ -20,10 +20,7 @@ complete list of intentional differences:
 | Family name | all | `CMU Typewriter Text` → `CMU Typewriter Slashed` in the `name` table, so it can be installed next to the original. |
 | Line metrics | all | Typo ascender/descender/line gap `775/-225/200` → `800/-200/0`; hhea and win ascent/descent → `800/200` (upstream `827/233` regular, `866/230` bold); `USE_TYPO_METRICS` (fsSelection bit 7) set. Gives a uniform ~1000-unit line height in every app instead of 1060–1096. |
 | Private Use Area cmap entries removed | all | U+E000–U+F8FF mappings dropped (298 in Regular, 164 in Bold and Italic, 160 in Bold Italic). These were LaTeX TS1 alternates (e.g. `dieresis.ts1`) that made fontconfig claim Nerd Font codepoints and blocked fallback to symbol fonts. The glyphs remain in the font and are reachable by name. |
-
-`usWeightClass` is upstream's: 500 (Medium) for Regular and Italic, 700 for
-Bold and Bold Italic. It was briefly set to 400, then reverted to match
-upstream.
+| Weight class | Regular, Italic | `Weight: Medium` / `usWeightClass` 500 → `Regular` / 400 (Bold variants stay 700). Required for Emacs: at 500 its default `:weight normal` face rejects the family and silently falls back to another monospace font (verified with Emacs 31.1 pgtk). |
 
 ### Incidental differences (FontForge round-trip, not edits)
 
